@@ -1,0 +1,178 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- activity_register.xml -->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F2F2F2"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingLeft="24dp"
+        android:paddingRight="24dp"
+        android:paddingTop="40dp"
+        android:paddingBottom="40dp">
+
+        <!-- Email -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="อีเมล"
+            android:textSize="13sp"
+            android:textColor="#666666"
+            android:layout_marginBottom="4dp" />
+        <EditText
+            android:id="@+id/et_email"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:inputType="textEmailAddress"
+            android:hint="BimBaboi@gmail.com"
+            android:textColorHint="#AAAAAA"
+            android:background="@drawable/bg_input_field"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:textSize="14sp"
+            android:textColor="#1A1A1A" />
+
+        <!-- Password -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="รหัสผ่าน"
+            android:textSize="13sp"
+            android:textColor="#666666"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp" />
+        <EditText
+            android:id="@+id/et_password"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:inputType="textPassword"
+            android:hint="password123"
+            android:textColorHint="#AAAAAA"
+            android:background="@drawable/bg_input_field"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:textSize="14sp"
+            android:textColor="#1A1A1A" />
+
+        <!-- Phone -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="เบอร์โทรศัพท์"
+            android:textSize="13sp"
+            android:textColor="#666666"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp" />
+        <EditText
+            android:id="@+id/et_phone"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:inputType="phone"
+            android:hint="xxx-xxx-xxxx"
+            android:textColorHint="#AAAAAA"
+            android:background="@drawable/bg_input_field"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:textSize="14sp"
+            android:textColor="#1A1A1A" />
+
+        <!-- Full Name -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ชื่อ-นามสกุล"
+            android:textSize="13sp"
+            android:textColor="#666666"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp" />
+        <EditText
+            android:id="@+id/et_fullname"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:inputType="textPersonName"
+            android:hint="นายสมพง คงคา"
+            android:textColorHint="#AAAAAA"
+            android:background="@drawable/bg_input_field"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:textSize="14sp"
+            android:textColor="#1A1A1A" />
+
+        <!-- Date of Birth -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="วัน/เดือน/ปีเกิด"
+            android:textSize="13sp"
+            android:textColor="#666666"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp" />
+        <EditText
+            android:id="@+id/et_dob"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:hint="32/มีนาคม/2555"
+            android:textColorHint="#AAAAAA"
+            android:background="@drawable/bg_input_field"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:textSize="14sp"
+            android:textColor="#1A1A1A"
+            android:focusable="true"
+            android:clickable="true" />
+
+        <!-- Address Province -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="ที่อยู่"
+            android:textSize="13sp"
+            android:textColor="#666666"
+            android:layout_marginTop="16dp"
+            android:layout_marginBottom="4dp" />
+        <EditText
+            android:id="@+id/et_address_province"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:hint="ตำบล,อำเภอ,จังหวัด,รหัสไปรษณีย์"
+            android:textColorHint="#AAAAAA"
+            android:background="@drawable/bg_input_field"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:textSize="14sp"
+            android:textColor="#1A1A1A" />
+
+        <!-- Address Detail -->
+        <EditText
+            android:id="@+id/et_address_detail"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:hint="เลขที่,หมู่,ซอย,ถนน"
+            android:textColorHint="#AAAAAA"
+            android:background="@drawable/bg_input_field"
+            android:paddingLeft="14dp"
+            android:paddingRight="14dp"
+            android:textSize="14sp"
+            android:textColor="#1A1A1A" />
+
+        <!-- Register Button -->
+        <Button
+            android:id="@+id/btn_register"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="28dp"
+            android:text="สมัครบัญชี"
+            android:textSize="16sp"
+            android:textColor="#1A1A1A"
+            android:textStyle="bold"
+            android:background="@drawable/bg_yellow_btn"
+            android:stateListAnimator="@null" />
+
+    </LinearLayout>
+</ScrollView>

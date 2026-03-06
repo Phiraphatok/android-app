@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- activity_splash.xml -->
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#FFFFFF"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:gravity="center_horizontal"
+        android:paddingBottom="40dp">
+
+        <!-- Hero Illustration -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="380dp"
+            android:background="#FFFFFF">
+
+            <ImageView
+                android:id="@+id/iv_illustration"
+                android:layout_width="300dp"
+                android:layout_height="300dp"
+                android:layout_gravity="center"
+                android:layout_marginTop="40dp"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ic_piggy_bank"
+                android:contentDescription="Piggy bank illustration" />
+        </FrameLayout>
+
+        <!-- Text + Button -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="32dp"
+            android:paddingRight="32dp"
+            android:paddingTop="8dp">
+
+            <TextView
+                android:id="@+id/tv_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Simple solution for
+your budget."
+                android:textSize="26sp"
+                android:textStyle="bold"
+                android:textColor="#1A1A1A"
+                android:lineSpacingExtra="4dp" />
+
+            <TextView
+                android:id="@+id/tv_subtitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:text="Counter and distribute the income
+correctly..."
+                android:textSize="14sp"
+                android:textColor="#666666"
+                android:lineSpacingExtra="2dp" />
+
+            <Button
+                android:id="@+id/btn_continue"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginTop="32dp"
+                android:text="Continue"
+                android:textSize="16sp"
+                android:textColor="#1A1A1A"
+                android:textStyle="bold"
+                android:background="@drawable/bg_yellow_btn"
+                android:stateListAnimator="@null" />
+
+        </LinearLayout>
+    </LinearLayout>
+</ScrollView>

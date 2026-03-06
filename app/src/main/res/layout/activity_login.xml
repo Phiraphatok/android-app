@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- activity_login.xml -->
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:background="#F2F2F2"
+    android:gravity="center_horizontal"
+    android:paddingLeft="32dp"
+    android:paddingRight="32dp">
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <!-- App Logo -->
+    <TextView
+        android:id="@+id/tv_app_name"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="MONEYONRED"
+        android:textSize="32sp"
+        android:textStyle="bold"
+        android:textColor="#FFD600"
+        android:letterSpacing="0.05"
+        android:shadowColor="#B8860B"
+        android:shadowDx="2"
+        android:shadowDy="2"
+        android:shadowRadius="1" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="48dp" />
+
+    <!-- Email Label -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="อีเมล"
+        android:textSize="14sp"
+        android:textColor="#1A1A1A"
+        android:layout_marginBottom="6dp" />
+
+    <!-- Email Input -->
+    <EditText
+        android:id="@+id/et_email"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:inputType="textEmailAddress"
+        android:background="@drawable/bg_input_field"
+        android:paddingLeft="14dp"
+        android:paddingRight="14dp"
+        android:textSize="14sp"
+        android:textColor="#1A1A1A" />
+
+    <!-- Password Label -->
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="รหัสผ่าน"
+        android:textSize="14sp"
+        android:textColor="#1A1A1A"
+        android:layout_marginTop="20dp"
+        android:layout_marginBottom="6dp" />
+
+    <!-- Password Input -->
+    <EditText
+        android:id="@+id/et_password"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:inputType="textPassword"
+        android:background="@drawable/bg_input_field"
+        android:paddingLeft="14dp"
+        android:paddingRight="14dp"
+        android:textSize="14sp"
+        android:textColor="#1A1A1A" />
+
+    <!-- Login Button -->
+    <Button
+        android:id="@+id/btn_login"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:layout_marginTop="28dp"
+        android:text="ลงชื่อเข้าใช้"
+        android:textSize="16sp"
+        android:textColor="#1A1A1A"
+        android:textStyle="bold"
+        android:background="@drawable/bg_yellow_btn"
+        android:stateListAnimator="@null" />
+
+    <!-- Register Link -->
+    <TextView
+        android:id="@+id/tv_register"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="20dp"
+        android:text="ยังไม่มีบัญชีออ?"
+        android:textSize="14sp"
+        android:textColor="#1565C0"
+        android:clickable="true"
+        android:focusable="true" />
+
+    <!-- Forgot Password Link -->
+    <TextView
+        android:id="@+id/tv_forgot_password"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="ลืมรหัสผ่าน"
+        android:textSize="14sp"
+        android:textColor="#1565C0"
+        android:clickable="true"
+        android:focusable="true" />
+
+    <Space
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="2" />
+
+</LinearLayout>

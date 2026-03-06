@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MONEYONRED</string>
+    <string name="splash_title">Simple solution for
+your budget.</string>
+    <string name="splash_subtitle">Counter and distribute the income
+correctly...</string>
+    <string name="btn_continue">Continue</string>
+    <string name="hint_email">อีเมล</string>
+    <string name="hint_password">รหัสผ่าน</string>
+    <string name="btn_login">ลงชื่อเข้าใช้</string>
+    <string name="link_register">ยังไม่มีบัญชีออ?</string>
+    <string name="link_forgot">ลืมรหัสผ่าน</string>
+    <string name="btn_register">สมัครบัญชี</string>
+    <string name="label_phone">เบอร์โทรศัพท์</string>
+    <string name="label_fullname">ชื่อ-นามสกุล</string>
+    <string name="label_dob">วัน/เดือน/ปีเกิด</string>
+    <string name="label_address">ที่อยู่</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_bank">Bank</string>
+    <string name="nav_scan">Scan</string>
+    <string name="nav_notification">Notification</string>
+    <string name="nav_profile">Profile</string>
+    <string name="total_money">เงินทั้งหมด</string>
+    <string name="this_month">เดือนนี้</string>
+    <string name="income">Income</string>
+    <string name="expenses">Expenses</string>
+    <string name="pocket">Pocket</string>
+    <string name="create_sort">สร้าง/เรียงลำดับ</string>
+</resources>

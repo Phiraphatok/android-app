@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding">24dp</dimen>
+    <dimen name="input_height">52dp</dimen>
+    <dimen name="btn_height">52dp</dimen>
+    <dimen name="btn_corner">26dp</dimen>
+    <dimen name="card_corner">16dp</dimen>
+    <dimen name="pocket_card_size">100dp</dimen>
+    <dimen name="bottom_nav_height">60dp</dimen>
+</resources>
