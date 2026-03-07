@@ -11,6 +11,7 @@ data class PocketEntity(
     val amount: Double,
     val emoji: String,
     val isShared: Boolean = false,
+    val imageUri: String? = null,          // ✅ รูปภาพ pocket
     val updatedAt: Long = System.currentTimeMillis()
 )
 

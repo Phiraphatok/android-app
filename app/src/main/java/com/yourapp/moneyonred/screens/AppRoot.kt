@@ -13,12 +13,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.yourapp.moneyonred.screen.BankScreen
-import com.yourapp.moneyonred.screen.DashBoardScreen
-import com.yourapp.moneyonred.screen.NotiScreen
-import com.yourapp.moneyonred.screen.TransferScreen
+import com.yourapp.moneyonred.screens.BankScreen
+import com.yourapp.moneyonred.screens.DashBoardScreen
+import com.yourapp.moneyonred.screens.NotiScreen
+import com.yourapp.moneyonred.screens.TransferScreen
 import com.yourapp.moneyonred.viewmodel.AuthViewModel
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yourapp.moneyonred.viewmodel.HomeViewModel
 
 // ── App Navigation State ──────────────────────────────────

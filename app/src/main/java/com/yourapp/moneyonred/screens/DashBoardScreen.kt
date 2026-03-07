@@ -1,4 +1,4 @@
-package com.yourapp.moneyonred.screen
+package com.yourapp.moneyonred.screens
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background

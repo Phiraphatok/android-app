@@ -129,7 +129,8 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             name     = pocket.name,
             amount   = parseAmount(pocket.amount),
             emoji    = pocket.emoji,
-            isShared = isShared
+            isShared = isShared,
+            imageUri = pocket.imageUri      // ✅ บันทึก imageUri ลง DB
         ))
     }
 
@@ -342,11 +343,12 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     // ── Extension converters ──────────────────────────────
     private fun PocketEntity.toUi(index: Int) = PocketItemUi(
-        id      = id,
-        name    = name,
-        amount  = formatAmount(amount),
-        emoji   = emoji,
-        bgColor = colorPool[index % colorPool.size]
+        id       = id,
+        name     = name,
+        amount   = formatAmount(amount),
+        emoji    = emoji,
+        bgColor  = colorPool[index % colorPool.size],
+        imageUri = imageUri                 // ✅ โหลด imageUri จาก DB
     )
 
     private fun TransactionEntity.toNotification() = TransferNotification(
