@@ -42,8 +42,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yourapp.moneyonred.viewmodel.AuthViewModel
 import java.util.Calendar
 
-// ── Color Constants ───────────────────────────────────────
-
 private val steps = listOf("บัญชี", "ข้อมูล", "ที่อยู่")
 
 // ── Local form state ──────────────────────────────────────
@@ -103,7 +101,7 @@ private fun RegField(
             }
         } else null,
         visualTransformation = if (isPassword && !showPassword) PasswordVisualTransformation() else VisualTransformation.None,
-        keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+        keyboardOptions = if (isPassword) KeyboardOptions(keyboardType = KeyboardType.Password) else KeyboardOptions(keyboardType = keyboardType),
         isError = isError,
         singleLine = true,
         modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
@@ -165,7 +163,7 @@ private fun SummaryRow(label: String, value: String) {
 @OptIn(ExperimentalMaterial3Api::class)
 fun RegisterScreen(
     authVm: AuthViewModel = viewModel(),
-    onRegistered: () -> Unit,
+    onOtpSetupReq: () -> Unit = {},
     onBack: () -> Unit = {}
 ) {
     val authState  by authVm.uiState.collectAsStateWithLifecycle()
@@ -192,7 +190,7 @@ fun RegisterScreen(
         0 -> form.email.isNotBlank() && form.email.contains("@")
                 && form.password.length >= 6
                 && form.password == form.confirmPassword
-        1 -> form.fullname.isNotBlank() && form.phone.isNotBlank()
+        1 -> form.fullname.isNotBlank() && form.phone.length == 10
         2 -> true
         else -> false
     }
@@ -294,9 +292,14 @@ fun RegisterScreen(
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             StepTitle("ข้อมูลส่วนตัว", Icons.Default.Person)
                             RegField("ชื่อ-นามสกุล", form.fullname, { form = form.copy(fullname = it) }, "นายสมพง คงคา", leadingIcon = Icons.Default.Badge)
+                            val isPhoneError = form.phone.isNotBlank() && form.phone.length != 10
                             RegField("เบอร์โทรศัพท์", form.phone,
-                                { form = form.copy(phone = it.filter { c -> c.isDigit() || c == '-' }) },
-                                "08x-xxx-xxxx", KeyboardType.Phone, Icons.Default.Phone)
+                                { if (it.length <= 10) form = form.copy(phone = it.filter { c -> c.isDigit() }) },
+                                "08x-xxx-xxxx", KeyboardType.Phone, Icons.Default.Phone,
+                                isError = isPhoneError)
+                            if (isPhoneError) {
+                                Text("กรุณากรอกเบอร์โทรศัพท์ให้ครบ 10 หลัก", fontSize = 11.sp, color = Color(0xFFE53935), modifier = Modifier.padding(start = 4.dp))
+                            }
                             Box(modifier = Modifier.padding(vertical = 6.dp)) {
                                 RegField("วัน/เดือน/ปีเกิด", form.dob, {}, "01/มกราคม/2000", leadingIcon = Icons.Default.CalendarMonth)
                                 Box(modifier = Modifier.matchParentSize().clip(RoundedCornerShape(14.dp))
@@ -344,7 +347,16 @@ fun RegisterScreen(
                                 Spacer(Modifier.width(6.dp))
                                 Text("ย้อนกลับ", color = TealAccent, fontWeight = FontWeight.SemiBold)
                             }
+                        } else {
+                            OutlinedButton(onClick = onBack,
+                                modifier = Modifier.weight(1f).height(52.dp),
+                                shape = RoundedCornerShape(16.dp),
+                                border = androidx.compose.foundation.BorderStroke(1.5.dp, Color.Gray)
+                            ) {
+                                Text("ยกเลิก", color = Color.Gray)
+                            }
                         }
+
                         Button(
                             onClick = {
                                 if (currentStep < steps.size - 1) currentStep++
@@ -355,7 +367,7 @@ fun RegisterScreen(
                                     phone    = form.phone,
                                     dob      = form.dob,
                                     address  = "${form.addressProvince} ${form.addressDetail}".trim(),
-                                    onSuccess = onRegistered
+                                    onSuccess = { /* Navigation handled by isLoggedIn state */ }
                                 )
                             },
                             enabled = isStepValid() && !authState.isLoading,
@@ -379,10 +391,4 @@ fun RegisterScreen(
             Spacer(Modifier.height(16.dp))
         }
     }
-}
-
-@Preview(showBackground = true, device = "id:pixel_5")
-@Composable
-fun RegisterScreenPreview() {
-    RegisterScreen(onRegistered = {})
 }

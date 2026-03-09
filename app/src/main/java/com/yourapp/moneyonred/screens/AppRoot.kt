@@ -13,16 +13,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.yourapp.moneyonred.screens.BankScreen
-import com.yourapp.moneyonred.screens.DashBoardScreen
-import com.yourapp.moneyonred.screens.NotiScreen
-import com.yourapp.moneyonred.screens.TransferScreen
 import com.yourapp.moneyonred.viewmodel.AuthViewModel
 import com.yourapp.moneyonred.viewmodel.HomeViewModel
 
-// ── App Navigation State ──────────────────────────────────
+// ── App Navigation State (Simplified: No OTP) ────────────────
 enum class AppScreen {
-    SPLASH, LOGIN, REGISTER, MAIN
+    SPLASH, LOGIN, REGISTER, FORGOT_PASSWORD, MAIN
 }
 
 // ── Root Composable ───────────────────────────────────────
@@ -30,10 +26,6 @@ enum class AppScreen {
 fun AppRoot(authVm: AuthViewModel = viewModel()) {
     val authState by authVm.uiState.collectAsStateWithLifecycle()
 
-    // ✅ KEY: ใช้ authState.isLoggedIn โดยตรง (reactive StateFlow)
-    // AuthViewModel.init → checkSession() → SessionManager.isLoggedIn()
-    // ถ้ามี session → _uiState.update { isLoggedIn = true } → Compose re-render ข้ามไป MAIN ทันที
-    // ถ้าไม่มี session → แสดง SPLASH → LOGIN ตามปกติ
     when {
         authState.isLoggedIn -> {
             val homeVm: HomeViewModel = viewModel()
@@ -41,7 +33,6 @@ fun AppRoot(authVm: AuthViewModel = viewModel()) {
                 authVm   = authVm,
                 homeVm   = homeVm,
                 onLogout = { authVm.logout {} }
-                // logout() จะ clear session → isLoggedIn = false → กลับมา else branch อัตโนมัติ
             )
         }
         else -> {
@@ -52,16 +43,25 @@ fun AppRoot(authVm: AuthViewModel = viewModel()) {
                     onContinue = { currentScreen = AppScreen.LOGIN }
                 )
                 AppScreen.LOGIN -> LoginScreen(
-                    authVm     = authVm,
-                    onLogin    = { /* authState.isLoggedIn → true → when branch เปลี่ยนเอง */ },
-                    onRegister = { currentScreen = AppScreen.REGISTER }
+                    authVm           = authVm,
+                    onLogin          = { /* isLoggedIn becomes true, UI switches automatically */ },
+                    onRegister       = { currentScreen = AppScreen.REGISTER },
+                    onForgotPassword = { 
+                        authVm.resetResetState()
+                        currentScreen = AppScreen.FORGOT_PASSWORD 
+                    }
                 )
                 AppScreen.REGISTER -> RegisterScreen(
-                    authVm       = authVm,
-                    onRegistered = { /* authState.isLoggedIn → true → when branch เปลี่ยนเอง */ },
-                    onBack       = { currentScreen = AppScreen.LOGIN }
+                    authVm         = authVm,
+                    onOtpSetupReq  = { /* No longer used */ },
+                    onBack         = { currentScreen = AppScreen.LOGIN }
                 )
-                AppScreen.MAIN -> { /* ไม่มีทางมาถึงนี้ */ }
+                AppScreen.FORGOT_PASSWORD -> ForgotPasswordScreen(
+                    viewModel      = authVm,
+                    onNavigateBack = { currentScreen = AppScreen.LOGIN },
+                    onResetSuccess = { currentScreen = AppScreen.LOGIN }
+                )
+                AppScreen.MAIN -> { /* Handled by authState.isLoggedIn */ }
             }
         }
     }
@@ -76,7 +76,7 @@ fun MainAppScreen(
 ) {
     var currentTab           by remember { mutableStateOf(0) }
     var showTransferScreen   by remember { mutableStateOf(false) }
-    var withdrawForPocketId  by remember { mutableStateOf<String?>(null) }  // ✅ ถอนจาก pocket นี้
+    var withdrawForPocketId  by remember { mutableStateOf<String?>(null) }
 
     if (showTransferScreen || withdrawForPocketId != null) {
         TransferScreen(

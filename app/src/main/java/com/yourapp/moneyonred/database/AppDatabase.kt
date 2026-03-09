@@ -13,7 +13,7 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         TransactionEntity::class,
         PocketEntity::class
     ],
-    version   = 5,
+    version   = 7,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -26,32 +26,25 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        // ── Migration 2 → 3: เพิ่ม column type ใน transactions ──
         private val MIGRATION_2_3 = object : Migration(2, 3) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    "ALTER TABLE transactions ADD COLUMN type TEXT NOT NULL DEFAULT 'TRANSFER'"
-                )
+                db.execSQL("ALTER TABLE transactions ADD COLUMN type TEXT NOT NULL DEFAULT 'TRANSFER'")
             }
         }
 
-        // ── Migration 3 → 4: เพิ่ม column photoUri ใน users ────
         private val MIGRATION_3_4 = object : Migration(3, 4) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    "ALTER TABLE users ADD COLUMN photoUri TEXT NOT NULL DEFAULT ''"
-                )
+                db.execSQL("ALTER TABLE users ADD COLUMN photoUri TEXT NOT NULL DEFAULT ''")
             }
         }
 
-        // ── Migration 4 → 5: เพิ่ม column imageUri ใน pockets ─
         private val MIGRATION_4_5 = object : Migration(4, 5) {
             override fun migrate(db: SupportSQLiteDatabase) {
-                db.execSQL(
-                    "ALTER TABLE pockets ADD COLUMN imageUri TEXT"
-                )
+                db.execSQL("ALTER TABLE pockets ADD COLUMN imageUri TEXT")
             }
         }
+
+        // Migration 6 to 7: Remove OTP columns (Handled by fallbackToDestructiveMigration for simplicity in dev)
 
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
@@ -61,6 +54,7 @@ abstract class AppDatabase : RoomDatabase() {
                     "moneyonred.db"
                 )
                 .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .fallbackToDestructiveMigration()
                 .build()
                 .also { INSTANCE = it }
             }

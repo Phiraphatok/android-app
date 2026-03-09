@@ -22,7 +22,10 @@ interface UserDao {
     suspend fun insert(user: UserEntity): Long
 
     @Update
-    suspend fun update(user: UserEntity)   // ✅ เพิ่ม update
+    suspend fun update(user: UserEntity)
+
+    @Delete
+    suspend fun delete(user: UserEntity)
 
     @Query("SELECT * FROM users WHERE email = :email LIMIT 1")
     suspend fun findByEmail(email: String): UserEntity?

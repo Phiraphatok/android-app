@@ -12,7 +12,12 @@
           "package_name": "com.yourapp.moneyonred"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "700301446555-0qpj6fm28keltunuhns049shmc33ge2j.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDYbjHhiiTTnr2Nz-zn-f4hj23y_kAP2MM"
@@ -20,7 +25,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "700301446555-0qpj6fm28keltunuhns049shmc33ge2j.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

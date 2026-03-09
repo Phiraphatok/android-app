@@ -6,7 +6,10 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yourapp.moneyonred.database.AppDatabase
 import com.yourapp.moneyonred.database.PocketEntity
+import com.yourapp.moneyonred.database.PocketModel
 import com.yourapp.moneyonred.database.TransactionEntity
+import com.yourapp.moneyonred.database.TransactionModel
+import com.yourapp.moneyonred.service.FirestoreService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,7 +35,7 @@ data class PocketItemUi(
     val amount: String,
     val emoji: String,
     val bgColor: Color,
-    val imageUri: String? = null   // ✅ รูปภาพ optional
+    val imageUri: String? = null
 )
 
 enum class NotiType { TRANSFER, TOPUP, WITHDRAW }
@@ -63,7 +66,6 @@ data class HomeUiState(
     val notifications: List<TransferNotification> = emptyList()
 )
 
-// ✅ ใช้ AndroidViewModel เพื่อเข้าถึง Room DB
 class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     private val db         = AppDatabase.getInstance(application)
@@ -75,7 +77,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
 
     init { loadFromDb() }
 
-    // ── โหลดข้อมูลจาก Room ───────────────────────────────
     private fun loadFromDb() {
         viewModelScope.launch {
             val cashboxEntity  = pocketDao.getCashbox()
@@ -83,7 +84,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             val sharedEntities = pocketDao.getSharedPockets()
             val txEntities     = txDao.getAll()
 
-            // ถ้ายังไม่เคยมีข้อมูล → seed default
             if (cashboxEntity == null && myEntities.isEmpty()) {
                 seedDefaultData()
                 return@launch
@@ -106,15 +106,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // ── Seed ข้อมูลตั้งต้น — เริ่มที่ 0 ทุกอย่าง ────────
     private suspend fun seedDefaultData() {
-        pocketDao.upsertAll(listOf(
-            PocketEntity("cashbox", "Cashbox", 0.0, "💰", false)
-        ))
+        saveCashbox("Cashbox", 0.0)
         loadFromDb()
     }
 
-    // ── คำนวณ total balance ───────────────────────────────
     private fun calcTotalBalance(state: HomeUiState): String {
         val cashbox  = parseAmount(state.cashboxAmount)
         val myTotal  = state.myPockets.sumOf     { parseAmount(it.amount) }
@@ -122,25 +118,29 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         return "%,.2f".format(cashbox + myTotal + shrTotal)
     }
 
-    // ── Save pocket ไป DB ─────────────────────────────────
+    // ── Save Helpers (Updated to Sync with Firebase) ────────
+
     private suspend fun savePocket(pocket: PocketItemUi, isShared: Boolean) {
-        pocketDao.upsert(PocketEntity(
+        val entity = PocketEntity(
             id       = pocket.id,
             name     = pocket.name,
             amount   = parseAmount(pocket.amount),
             emoji    = pocket.emoji,
             isShared = isShared,
-            imageUri = pocket.imageUri      // ✅ บันทึก imageUri ลง DB
-        ))
+            imageUri = pocket.imageUri
+        )
+        pocketDao.upsert(entity)
+        FirestoreService.savePocket(entity.toFirestoreModel())
     }
 
     private suspend fun saveCashbox(name: String, amount: Double) {
-        pocketDao.upsert(PocketEntity("cashbox", name, amount, "💰", false))
+        val entity = PocketEntity("cashbox", name, amount, "💰", false)
+        pocketDao.upsert(entity)
+        FirestoreService.savePocket(entity.toFirestoreModel())
     }
 
-    // ── Save transaction ไป DB ────────────────────────────
     private suspend fun saveTx(noti: TransferNotification) {
-        txDao.insert(TransactionEntity(
+        val entity = TransactionEntity(
             id       = noti.id,
             fromId   = noti.fromId,
             toId     = noti.toId,
@@ -149,10 +149,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             amount   = noti.amount,
             time     = noti.time,
             type     = noti.type.name
-        ))
+        )
+        txDao.insert(entity)
+        FirestoreService.saveTransaction(entity.toFirestoreModel())
     }
 
-    // ── updateWithBalance (in-memory + save) ─────────────
     private fun updateWithBalance(transform: (HomeUiState) -> HomeUiState) {
         _uiState.update { current ->
             val updated = transform(current)
@@ -185,7 +186,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             val entity = pocketDao.getById(pocketId)
-            if (entity != null) pocketDao.upsert(entity.copy(name = newName))
+            if (entity != null) {
+                val updated = entity.copy(name = newName)
+                pocketDao.upsert(updated)
+                FirestoreService.savePocket(updated.toFirestoreModel())
+            }
         }
     }
 
@@ -202,6 +207,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             )
         }
         viewModelScope.launch { pocketDao.deleteById(pocketId) }
+        // TODO: ในอนาคตอาจเพิ่ม FirestoreService.deletePocket(pocketId)
     }
 
     fun topUpCashbox(amount: Double) {
@@ -258,7 +264,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         }
         viewModelScope.launch {
             saveTx(noti)
-            // บันทึกยอดใหม่ลง DB
             val updated = _uiState.value
             if (pocketId == "cashbox") {
                 saveCashbox(updated.cashboxName, parseAmount(updated.cashboxAmount))
@@ -316,7 +321,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             updated.copy(errorMessage = null, notifications = listOf(noti) + updated.notifications)
         }
 
-        // บันทึกลง DB
         viewModelScope.launch {
             saveTx(noti)
             val updated = _uiState.value
@@ -348,7 +352,7 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         amount   = formatAmount(amount),
         emoji    = emoji,
         bgColor  = colorPool[index % colorPool.size],
-        imageUri = imageUri                 // ✅ โหลด imageUri จาก DB
+        imageUri = imageUri
     )
 
     private fun TransactionEntity.toNotification() = TransferNotification(
@@ -360,5 +364,15 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         amount   = amount,
         time     = time,
         type     = try { NotiType.valueOf(type) } catch(e: Exception) { NotiType.TRANSFER }
+    )
+
+    private fun PocketEntity.toFirestoreModel() = PocketModel(
+        id = id, name = name, amount = amount, emoji = emoji,
+        isShared = isShared, imageUri = imageUri, updatedAt = updatedAt
+    )
+    
+    private fun TransactionEntity.toFirestoreModel() = TransactionModel(
+        id = id, fromId = fromId, toId = toId, fromName = fromName,
+        toName = toName, amount = amount, time = time, type = type, createdAt = createdAt
     )
 }

@@ -2,14 +2,7 @@ package com.yourapp.moneyonred.screens
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -17,21 +10,8 @@ import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,7 +19,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,7 +29,8 @@ import com.yourapp.moneyonred.viewmodel.AuthViewModel
 fun LoginScreen(
     authVm: AuthViewModel = viewModel(),
     onLogin: () -> Unit,
-    onRegister: () -> Unit
+    onRegister: () -> Unit,
+    onForgotPassword: () -> Unit = {}
 ) {
     val authState by authVm.uiState.collectAsStateWithLifecycle()
     var email        by remember { mutableStateOf("") }
@@ -66,7 +46,7 @@ fun LoginScreen(
         verticalArrangement = Arrangement.Center
     ) {
         Text("MONEYONRED", fontSize = 32.sp, fontWeight = FontWeight.ExtraBold,
-            color = YellowBright, letterSpacing = 2.sp)
+            color = Color(0xFFFFD700), letterSpacing = 2.sp)
 
         Spacer(Modifier.height(48.dp))
 
@@ -93,14 +73,14 @@ fun LoginScreen(
             leadingIcon = { Icon(Icons.Default.Email, null, tint = Color(0xFF888888), modifier = Modifier.size(20.dp)) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
             colors = OutlinedTextFieldDefaults.colors(
-                unfocusedBorderColor = Color(0xFFCCCCCC), focusedBorderColor = YellowBright,
+                unfocusedBorderColor = Color(0xFFCCCCCC), focusedBorderColor = Color(0xFFFFD700),
                 unfocusedContainerColor = Color.White, focusedContainerColor = Color.White
             )
         )
 
         Spacer(Modifier.height(20.dp))
 
-        // Password + ลูกตา
+        // Password
         Text("รหัสผ่าน", modifier = Modifier.fillMaxWidth(), fontSize = 14.sp, color = Color(0xFF1A1A1A))
         Spacer(Modifier.height(6.dp))
         OutlinedTextField(
@@ -119,7 +99,7 @@ fun LoginScreen(
                 }
             },
             colors = OutlinedTextFieldDefaults.colors(
-                unfocusedBorderColor = Color(0xFFCCCCCC), focusedBorderColor = YellowBright,
+                unfocusedBorderColor = Color(0xFFCCCCCC), focusedBorderColor = Color(0xFFFFD700),
                 unfocusedContainerColor = Color.White, focusedContainerColor = Color.White
             )
         )
@@ -132,25 +112,20 @@ fun LoginScreen(
             enabled = !authState.isLoading && email.isNotBlank() && password.isNotBlank(),
             modifier = Modifier.fillMaxWidth().height(52.dp),
             shape = RoundedCornerShape(26.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = YellowBright)
+            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD700))
         ) {
             if (authState.isLoading) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), color = YellowBright, strokeWidth = 2.dp)
+                CircularProgressIndicator(modifier = Modifier.size(20.dp), color = Color.White, strokeWidth = 2.dp)
             } else {
                 Text("ลงชื่อเข้าใช้", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Color(0xFF1A1A1A))
             }
         }
 
-        Spacer(Modifier.height(20.dp))
+        Spacer(Modifier.height(24.dp))
         Text("ยังไม่มีบัญชีใช่ไหม?", fontSize = 14.sp, color = Color(0xFF1565C0),
             modifier = Modifier.clickable { onRegister() })
         Spacer(Modifier.height(8.dp))
-        Text("ลืมรหัสผ่าน", fontSize = 14.sp, color = Color(0xFF1565C0), modifier = Modifier.clickable { })
+        Text("ลืมรหัสผ่าน", fontSize = 14.sp, color = Color(0xFF1565C0), 
+            modifier = Modifier.clickable { onForgotPassword() })
     }
-}
-
-@Preview(showBackground = true, device = "id:pixel_5")
-@Composable
-fun LoginScreenPreview() {
-    LoginScreen(onLogin = {}, onRegister = {})
 }

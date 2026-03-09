@@ -3,7 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.google.services)
-    alias(libs.plugins.ksp)              // ✅ ใช้ KSP แทน kapt
+    alias(libs.plugins.ksp)
 }
 
 android {
@@ -34,7 +34,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    // ✅ เปลี่ยนจาก kotlinOptions → compilerOptions (ไม่ deprecated)
     kotlin {
         compilerOptions {
             jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_11)
@@ -44,6 +43,15 @@ android {
     buildFeatures {
         compose = true
         viewBinding = true
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "/META-INF/DEPENDENCIES"
+            excludes += "/META-INF/LICENSE*"
+            excludes += "/META-INF/NOTICE*"
+        }
     }
 }
 
@@ -73,18 +81,15 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.7.0")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.7.0")
 
-    // ✅ Firebase — ใช้ BOM เดียว ไม่ต้องระบุซ้ำ
     implementation(platform("com.google.firebase:firebase-bom:33.0.0"))
     implementation("com.google.firebase:firebase-auth-ktx")
     implementation("com.google.firebase:firebase-firestore-ktx")
     implementation("com.google.android.gms:play-services-auth:20.7.0")
 
-    // ✅ Room — ใช้ ksp แทน kapt
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")
     ksp("androidx.room:room-compiler:2.6.1")
 
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
-    // สำหรับโหลดรูปภาพ
     implementation("io.coil-kt:coil-compose:2.6.0")
 }
