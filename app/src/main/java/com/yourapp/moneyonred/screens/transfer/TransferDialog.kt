@@ -1,5 +1,6 @@
-package com.yourapp.moneyonred.screens
+package com.yourapp.moneyonred.screens.transfer
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -46,6 +47,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.yourapp.moneyonred.screens.AmberWarm
+import com.yourapp.moneyonred.screens.TealAccent
+import com.yourapp.moneyonred.screens.TextDark
+import com.yourapp.moneyonred.screens.TextGray
+import com.yourapp.moneyonred.screens.YellowBright
 import com.yourapp.moneyonred.viewmodel.PocketItemUi
 
 @Composable
@@ -207,15 +213,32 @@ fun TransferDialog(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // ── Amount input ─────────────────────────
+                val fromBalance = fromPocket?.amount
+                    ?.replace(",", "")?.replace(" บาท", "")?.replace("บาท", "")
+                    ?.trim()?.toDoubleOrNull() ?: 0.0
+
                 Text("จำนวนเงิน (บาท)", fontSize = 12.sp, color = TextGray, fontWeight = FontWeight.Medium)
                 Spacer(modifier = Modifier.height(6.dp))
                 OutlinedTextField(
                     value = amountText,
-                    onValueChange = {
-                        amountText = it.filter { c -> c.isDigit() || c == '.' }
-                        errorMsg = null
+                    onValueChange = { input ->
+                        val filtered = input.filter { c -> c.isDigit() || c == '.' }
+                        val parsed = filtered.toDoubleOrNull()
+                        if (fromPocket != null && parsed != null && parsed > fromBalance) {
+                            // ✅ cap ที่ยอดสูงสุด — ไม่ให้กรอกเกิน
+                            amountText = "%.2f".format(fromBalance)
+                            errorMsg = "สูงสุด ฿%,.2f (ยอดทั้งหมดใน ${fromPocket.name})".format(fromBalance)
+                        } else {
+                            amountText = filtered
+                            errorMsg = null
+                        }
                     },
-                    placeholder = { Text("0.00", color = Color(0xFFBBBBBB)) },
+                    placeholder = {
+                        if (fromPocket != null)
+                            Text("สูงสุด ฿%,.2f".format(fromBalance), color = Color(0xFFBBBBBB))
+                        else
+                            Text("0.00", color = Color(0xFFBBBBBB))
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     singleLine = true,
@@ -225,18 +248,37 @@ fun TransferDialog(
                         Text("฿", fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TealAccent,
                             modifier = Modifier.padding(start = 12.dp))
                     },
+                    trailingIcon = {
+                        if (fromPocket != null) {
+                            TextButton(
+                                onClick = {
+                                    amountText = "%.2f".format(fromBalance)
+                                    errorMsg = null
+                                },
+                                modifier = Modifier.padding(end = 4.dp)
+                            ) {
+                                Text("MAX", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TealAccent)
+                            }
+                        }
+                    },
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedBorderColor    = Color(0xFFE0E0E0),
                         focusedBorderColor      = YellowBright,
+                        errorBorderColor        = Color(0xFFE53935),
                         unfocusedContainerColor = Color(0xFFFAFAFA),
                         focusedContainerColor   = Color.White
                     )
                 )
 
-                // Error message
+                // แสดง error หรือ hint ยอดที่มี
                 if (errorMsg != null) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(errorMsg!!, fontSize = 11.sp, color = Color(0xFFE53935))
+                } else if (fromPocket != null) {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("ยอดใน ${fromPocket.name}: ฿%,.2f".format(fromBalance),
+                        fontSize = 11.sp, color = TextGray
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -250,7 +292,7 @@ fun TransferDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(14.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFDDDDDD))
+                        border = BorderStroke(1.5.dp, Color(0xFFDDDDDD))
                     ) {
                         Text("ยกเลิก", color = TextGray, fontWeight = FontWeight.SemiBold)
                     }
@@ -258,10 +300,14 @@ fun TransferDialog(
                     Button(
                         onClick = {
                             val amount = amountText.toDoubleOrNull()
+                            val fromBalance = fromPocket?.amount
+                                ?.replace(",", "")?.replace(" บาท", "")?.replace("บาท", "")
+                                ?.trim()?.toDoubleOrNull() ?: 0.0
                             when {
                                 selectedFromId == null -> errorMsg = "กรุณาเลือกกระเป๋าต้นทาง"
                                 selectedToId   == null -> errorMsg = "กรุณาเลือกกระเป๋าปลายทาง"
                                 amount == null || amount <= 0 -> errorMsg = "กรุณาระบุจำนวนเงินที่ถูกต้อง"
+                                amount > fromBalance -> errorMsg = "ยอดเงินใน ${fromPocket?.name} ไม่เพียงพอ (มี ฿%,.2f)".format(fromBalance)
                                 else -> {
                                     onConfirm(selectedFromId!!, selectedToId!!, amount)
                                     onDismiss()

@@ -1,4 +1,4 @@
-package com.yourapp.moneyonred.screens
+package com.yourapp.moneyonred.screens.auth
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.text.KeyboardOptions

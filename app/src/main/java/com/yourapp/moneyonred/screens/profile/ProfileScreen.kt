@@ -1,9 +1,11 @@
-package com.yourapp.moneyonred.screens
+package com.yourapp.moneyonred.screens.profile
 
+import android.content.Intent
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -21,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -54,7 +57,7 @@ fun ProfileScreen(
         uri?.let {
             try {
                 context.contentResolver.takePersistableUriPermission(
-                    it, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION
+                    it, Intent.FLAG_GRANT_READ_URI_PERMISSION
                 )
             } catch (e: Exception) {}
             val uriString = it.toString()
@@ -178,7 +181,7 @@ fun ProfileScreen(
                 },
                 modifier = Modifier.fillMaxWidth().height(50.dp),
                 shape = RoundedCornerShape(25.dp),
-                border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFFFD600))
+                border = BorderStroke(1.5.dp, Color(0xFFFFD600))
             ) {
                 Icon(Icons.Default.Edit, null, tint = Color(0xFF1A1A1A), modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
@@ -287,7 +290,7 @@ fun EditProfileDialog(
 fun ConfirmActionDialog(
     title: String,
     message: String,
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    icon: ImageVector,
     iconColor: Color,
     confirmText: String = "ยืนยัน",
     onDismiss: () -> Unit,
@@ -316,7 +319,7 @@ fun ConfirmActionDialog(
 }
 
 @Composable
-private fun ProfileInfoRow(label: String, value: String, icon: androidx.compose.ui.graphics.vector.ImageVector) {
+private fun ProfileInfoRow(label: String, value: String, icon: ImageVector) {
     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = Color(0xFFFFD600), modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(12.dp))

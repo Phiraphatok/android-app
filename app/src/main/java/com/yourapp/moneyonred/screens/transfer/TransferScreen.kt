@@ -1,4 +1,4 @@
-package com.yourapp.moneyonred.screens
+package com.yourapp.moneyonred.screens.transfer
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -50,10 +51,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.yourapp.moneyonred.ui.theme.MONEYONREDTheme
 import com.yourapp.moneyonred.viewmodel.HomeViewModel
+import com.yourapp.moneyonred.viewmodel.PocketItemUi
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -69,14 +72,14 @@ fun TransferScreen(
 
     // ✅ Success popup
     if (showWithdrawSuccess) {
-        androidx.compose.ui.window.Dialog(onDismissRequest = { showWithdrawSuccess = false; onNavigateBack() }) {
+        Dialog(onDismissRequest = { showWithdrawSuccess = false; onNavigateBack() }) {
             Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color.White),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Column(modifier = Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Box(modifier = Modifier.size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xFFFFEBEE)),
+                    Box(modifier = Modifier.size(64.dp).clip(CircleShape).background(Color(0xFFE8F5E9)),
                         contentAlignment = Alignment.Center
-                    ) { Icon(androidx.compose.material.icons.Icons.Default.Check, null, tint = Color(0xFFE53935), modifier = Modifier.size(36.dp)) }
+                    ) { Icon(Icons.Default.Check, null, tint = Color(0xFFE53935), modifier = Modifier.size(36.dp)) }
                     Spacer(Modifier.height(16.dp))
                     Text("ถอนเงินสำเร็จ", fontWeight = FontWeight.ExtraBold, fontSize = 22.sp)
                     Spacer(Modifier.height(8.dp))
@@ -87,8 +90,8 @@ fun TransferScreen(
                     Button(onClick = { showWithdrawSuccess = false; onNavigateBack() },
                         modifier = Modifier.fillMaxWidth().height(48.dp),
                         shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFE53935))
-                    ) { Text("ตกลง", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFFFD600))
+                    ) { Text("ตกลง", color = Color.Black, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
                 }
             }
         }
@@ -116,12 +119,12 @@ fun TransferScreen(
                 .verticalScroll(rememberScrollState())
         ) {
             // ✅ เหลือแค่ส่วนถอนเงินบัญชี Moneyonred
-            val cashboxPocket = com.yourapp.moneyonred.viewmodel.PocketItemUi(
+            val cashboxPocket = PocketItemUi(
                 id = "cashbox",
                 name = uiState.cashboxName,
                 amount = uiState.cashboxAmount,
                 emoji = "💰",
-                bgColor = androidx.compose.ui.graphics.Color(0xFFFFF8E1)
+                bgColor = Color(0xFFFFF8E1)
             )
             WithdrawSection(
                 pockets         = listOf(cashboxPocket) + uiState.myPockets + uiState.sharedPockets,
@@ -141,7 +144,7 @@ fun TransferScreen(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WithdrawSection(
-    pockets: List<com.yourapp.moneyonred.viewmodel.PocketItemUi>,
+    pockets: List<PocketItemUi>,
     initialPocketId: String? = null,
     onWithdraw: (pocketId: String, amount: Double, note: String, pocketName: String) -> Unit
 ) {
@@ -241,13 +244,49 @@ fun WithdrawSection(
             }
 
             // ── จำนวนเงิน ─────────────────────────────────
+            val availBalance = selectedPocket?.amount
+                ?.replace(",","")?.replace(" บาท","")?.replace("บาท","")
+                ?.trim()?.toDoubleOrNull() ?: 0.0
+
             OutlinedTextField(
                 value = amount,
-                onValueChange = { amount = it.filter { c -> c.isDigit() || c == '.' }; errorMsg = null },
+                onValueChange = { input ->
+                    val filtered = input.filter { c -> c.isDigit() || c == '.' }
+                    val parsed = filtered.toDoubleOrNull()
+                    if (selectedPocket != null && parsed != null && parsed > availBalance) {
+                        amount   = "%.2f".format(availBalance)
+                        errorMsg = "สูงสุด ฿%,.2f (ยอดทั้งหมดใน ${selectedPocket!!.name})".format(availBalance)
+                    } else {
+                        amount   = filtered
+                        errorMsg = null
+                    }
+                },
                 label = { Text("จำนวนเงินที่ต้องการถอน (บาท)") },
+                placeholder = {
+                    if (selectedPocket != null)
+                        Text("สูงสุด ฿%,.2f".format(availBalance), color = Color(0xFFBBBBBB))
+                    else
+                        Text("0.00", color = Color(0xFFBBBBBB))
+                },
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                 isError = errorMsg != null,
-                supportingText = errorMsg?.let { { Text(it, color = Color(0xFFE53935)) } },
+                supportingText = {
+                    if (errorMsg != null) {
+                        Text(errorMsg!!, color = Color(0xFFE53935))
+                    } else if (selectedPocket != null) {
+                        Text("ยอดใน ${selectedPocket!!.name}: ฿%,.2f".format(availBalance), color = Color.Gray)
+                    }
+                },
+                trailingIcon = {
+                    if (selectedPocket != null) {
+                        TextButton(onClick = {
+                            amount   = "%.2f".format(availBalance)
+                            errorMsg = null
+                        }) {
+                            Text("MAX", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Color(0xFFF9A825))
+                        }
+                    }
+                },
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(12.dp),
                 leadingIcon = { Text("฿", fontWeight = FontWeight.Bold, color = Color(0xFF888888), modifier = Modifier.padding(start = 12.dp)) }

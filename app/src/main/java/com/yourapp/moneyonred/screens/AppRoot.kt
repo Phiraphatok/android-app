@@ -13,6 +13,17 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.yourapp.moneyonred.screens.auth.ForgotPasswordScreen
+import com.yourapp.moneyonred.screens.auth.LoginScreen
+import com.yourapp.moneyonred.screens.auth.RegisterScreen
+import com.yourapp.moneyonred.screens.auth.SplashScreen
+import com.yourapp.moneyonred.screens.home.DashBoardScreen
+import com.yourapp.moneyonred.screens.home.HomeScreen
+import com.yourapp.moneyonred.screens.home.MoneyOnRedBottomNav
+import com.yourapp.moneyonred.screens.notification.NotiScreen
+import com.yourapp.moneyonred.screens.profile.BankScreen
+import com.yourapp.moneyonred.screens.profile.ProfileScreen
+import com.yourapp.moneyonred.screens.transfer.TransferScreen
 import com.yourapp.moneyonred.viewmodel.AuthViewModel
 import com.yourapp.moneyonred.viewmodel.HomeViewModel
 
@@ -43,21 +54,21 @@ fun AppRoot(authVm: AuthViewModel = viewModel()) {
                     onContinue = { currentScreen = AppScreen.LOGIN }
                 )
                 AppScreen.LOGIN -> LoginScreen(
-                    authVm           = authVm,
-                    onLogin          = { /* isLoggedIn becomes true, UI switches automatically */ },
-                    onRegister       = { currentScreen = AppScreen.REGISTER },
-                    onForgotPassword = { 
+                    authVm = authVm,
+                    onLogin = { /* isLoggedIn becomes true, UI switches automatically */ },
+                    onRegister = { currentScreen = AppScreen.REGISTER },
+                    onForgotPassword = {
                         authVm.resetResetState()
-                        currentScreen = AppScreen.FORGOT_PASSWORD 
+                        currentScreen = AppScreen.FORGOT_PASSWORD
                     }
                 )
                 AppScreen.REGISTER -> RegisterScreen(
-                    authVm         = authVm,
-                    onOtpSetupReq  = { /* No longer used */ },
-                    onBack         = { currentScreen = AppScreen.LOGIN }
+                    authVm = authVm,
+                    onOtpSetupReq = { /* No longer used */ },
+                    onBack = { currentScreen = AppScreen.LOGIN }
                 )
                 AppScreen.FORGOT_PASSWORD -> ForgotPasswordScreen(
-                    viewModel      = authVm,
+                    viewModel = authVm,
                     onNavigateBack = { currentScreen = AppScreen.LOGIN },
                     onResetSuccess = { currentScreen = AppScreen.LOGIN }
                 )
@@ -80,9 +91,9 @@ fun MainAppScreen(
 
     if (showTransferScreen || withdrawForPocketId != null) {
         TransferScreen(
-            vm              = homeVm,
+            vm = homeVm,
             initialPocketId = withdrawForPocketId,
-            onNavigateBack  = { showTransferScreen = false; withdrawForPocketId = null }
+            onNavigateBack = { showTransferScreen = false; withdrawForPocketId = null }
         )
         return
     }
@@ -92,10 +103,11 @@ fun MainAppScreen(
         bottomBar = {
             MoneyOnRedBottomNav(
                 selectedTab = currentTab,
-                onNavigate  = { currentTab = it }
+                onNavigate = { currentTab = it }
             )
         }
     ) { innerPadding ->
+        val authState by authVm.uiState.collectAsStateWithLifecycle()
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -103,15 +115,19 @@ fun MainAppScreen(
         ) {
             when (currentTab) {
                 0 -> HomeScreen(
-                        userName = authVm.uiState.value.currentUser?.fullname ?: ""
-                     )
-                1 -> BankScreen(authVm = authVm, onNavigateToTransfer = { showTransferScreen = true })
+                    userName = authState.currentUser?.fullname ?: "",
+                    userPhotoUri = authState.currentUser?.photoUri ?: authVm.getPhotoUri()
+                )
+                1 -> BankScreen(
+                    authVm = authVm,
+                    onNavigateToTransfer = { showTransferScreen = true })
                 2 -> DashBoardScreen(authVm = authVm, homeVm = homeVm)
                 3 -> NotiScreen(authVm = authVm, homeVm = homeVm)
                 4 -> ProfileScreen(authVm = authVm, onLogout = onLogout)
                 else -> HomeScreen(
-                        userName = authVm.uiState.value.currentUser?.fullname ?: ""
-                     )
+                    userName = authState.currentUser?.fullname ?: "",
+                    userPhotoUri = authState.currentUser?.photoUri ?: authVm.getPhotoUri()
+                )
             }
         }
     }

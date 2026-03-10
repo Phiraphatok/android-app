@@ -1,4 +1,4 @@
-package com.yourapp.moneyonred.screens
+package com.yourapp.moneyonred.screens.auth
 
 import android.app.DatePickerDialog
 import android.widget.DatePicker
@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -34,11 +35,17 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.yourapp.moneyonred.screens.AmberWarm
+import com.yourapp.moneyonred.screens.TealAccent
+import com.yourapp.moneyonred.screens.TextDark
+import com.yourapp.moneyonred.screens.TextGray
+import com.yourapp.moneyonred.screens.YellowBright
+import com.yourapp.moneyonred.screens.YellowLight
+import com.yourapp.moneyonred.screens.YellowPale
 import com.yourapp.moneyonred.viewmodel.AuthViewModel
 import java.util.Calendar
 
@@ -205,7 +212,9 @@ fun RegisterScreen(
                 .padding(horizontal = 24.dp).padding(top = 56.dp, bottom = 20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Box(modifier = Modifier.size(64.dp).shadow(8.dp, CircleShape).clip(CircleShape).background(YellowBright),
+                Box(modifier = Modifier.size(64.dp).shadow(8.dp, CircleShape).clip(CircleShape).background(
+                    YellowBright
+                ),
                     contentAlignment = Alignment.Center) { Text("💰", fontSize = 28.sp) }
                 Spacer(Modifier.height(12.dp))
                 Text("MONEYONRED", fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, color = TextDark, letterSpacing = 2.sp)
@@ -341,7 +350,7 @@ fun RegisterScreen(
                             OutlinedButton(onClick = { currentStep-- },
                                 modifier = Modifier.weight(1f).height(52.dp),
                                 shape = RoundedCornerShape(16.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.5.dp, TealAccent)
+                                border = BorderStroke(1.5.dp, TealAccent)
                             ) {
                                 Icon(Icons.AutoMirrored.Filled.ArrowBack, null, tint = TealAccent, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
@@ -351,7 +360,7 @@ fun RegisterScreen(
                             OutlinedButton(onClick = onBack,
                                 modifier = Modifier.weight(1f).height(52.dp),
                                 shape = RoundedCornerShape(16.dp),
-                                border = androidx.compose.foundation.BorderStroke(1.5.dp, Color.Gray)
+                                border = BorderStroke(1.5.dp, Color.Gray)
                             ) {
                                 Text("ยกเลิก", color = Color.Gray)
                             }
@@ -379,7 +388,8 @@ fun RegisterScreen(
                                 CircularProgressIndicator(modifier = Modifier.size(20.dp), color = TextDark, strokeWidth = 2.dp)
                             } else {
                                 Text(if (currentStep < steps.size - 1) "ถัดไป" else "สมัครบัญชี",
-                                    fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextDark)
+                                    fontSize = 16.sp, fontWeight = FontWeight.Bold, color = TextDark
+                                )
                                 Spacer(Modifier.width(6.dp))
                                 Icon(if (currentStep < steps.size - 1) Icons.AutoMirrored.Filled.ArrowForward else Icons.Default.Check,
                                     null, tint = TextDark, modifier = Modifier.size(18.dp))

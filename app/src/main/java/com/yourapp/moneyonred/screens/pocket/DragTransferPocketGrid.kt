@@ -1,7 +1,8 @@
-package com.yourapp.moneyonred.screens
+package com.yourapp.moneyonred.screens.pocket
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +32,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,11 +52,19 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.zIndex
+import com.yourapp.moneyonred.screens.AmberWarm
+import com.yourapp.moneyonred.screens.BlackAll
+import com.yourapp.moneyonred.screens.TealAccent
+import com.yourapp.moneyonred.screens.TextDark
+import com.yourapp.moneyonred.screens.TextGray
+import com.yourapp.moneyonred.screens.YellowBright
+import com.yourapp.moneyonred.screens.home.CardSize
 import com.yourapp.moneyonred.viewmodel.PocketItemUi
 import kotlin.math.roundToInt
 
@@ -144,7 +154,7 @@ fun DragDropPocketGrid(
 @Composable
 fun DraggablePocketCard(
     pocket: PocketItemUi,
-    height: androidx.compose.ui.unit.Dp,
+    height: Dp,
     dragState: DragDropState,
     onDrop: (String, String) -> Unit,
     modifier: Modifier = Modifier
@@ -360,15 +370,25 @@ fun TransferConfirmDialog(
                 Spacer(modifier = Modifier.height(20.dp))
 
                 // Amount input
+                val maxAmount = fromPocket.amount
+                    .replace(",", "").replace(" บาท", "").replace("บาท", "").trim().toDoubleOrNull() ?: 0.0
+
                 Text("จำนวนเงินที่ต้องการย้าย (บาท)", fontSize = 12.sp, color = TextGray, fontWeight = FontWeight.Medium)
                 Spacer(modifier = Modifier.height(6.dp))
                 OutlinedTextField(
                     value = amountText,
-                    onValueChange = {
-                        amountText = it.filter { c -> c.isDigit() || c == '.' }
-                        errorMsg = null
+                    onValueChange = { input ->
+                        val filtered = input.filter { c -> c.isDigit() || c == '.' }
+                        val parsed = filtered.toDoubleOrNull()
+                        if (parsed != null && parsed > maxAmount) {
+                            amountText = "%.2f".format(maxAmount)
+                            errorMsg = "สูงสุด ฿%,.2f (ยอดทั้งหมดใน ${fromPocket.name})".format(maxAmount)
+                        } else {
+                            amountText = filtered
+                            errorMsg = null
+                        }
                     },
-                    placeholder = { Text("0.00", color = Color(0xFFBBBBBB)) },
+                    placeholder = { Text("สูงสุด ฿%,.2f".format(maxAmount), color = Color(0xFFBBBBBB)) },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
                     singleLine = true,
@@ -378,9 +398,18 @@ fun TransferConfirmDialog(
                         Text("฿", fontSize = 16.sp, fontWeight = FontWeight.Bold,
                             color = TealAccent, modifier = Modifier.padding(start = 12.dp))
                     },
+                    trailingIcon = {
+                        TextButton(
+                            onClick = { amountText = "%.2f".format(maxAmount); errorMsg = null },
+                            modifier = Modifier.padding(end = 4.dp)
+                        ) {
+                            Text("MAX", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TealAccent)
+                        }
+                    },
                     colors = OutlinedTextFieldDefaults.colors(
                         unfocusedBorderColor    = Color(0xFFE0E0E0),
                         focusedBorderColor      = YellowBright,
+                        errorBorderColor        = Color(0xFFE53935),
                         unfocusedContainerColor = Color(0xFFFAFAFA),
                         focusedContainerColor   = Color.White
                     )
@@ -388,6 +417,9 @@ fun TransferConfirmDialog(
                 if (errorMsg != null) {
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(errorMsg!!, fontSize = 11.sp, color = Color(0xFFE53935))
+                } else {
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text("ยอดใน ${fromPocket.name}: ฿%,.2f".format(maxAmount), fontSize = 11.sp, color = TextGray)
                 }
 
                 Spacer(modifier = Modifier.height(20.dp))
@@ -398,7 +430,7 @@ fun TransferConfirmDialog(
                         onClick = onDismiss,
                         modifier = Modifier.weight(1f).height(48.dp),
                         shape = RoundedCornerShape(14.dp),
-                        border = androidx.compose.foundation.BorderStroke(1.5.dp, Color(0xFFDDDDDD))
+                        border = BorderStroke(1.5.dp, Color(0xFFDDDDDD))
                     ) {
                         Text("ยกเลิก", color = TextGray, fontWeight = FontWeight.SemiBold)
                     }
@@ -408,6 +440,8 @@ fun TransferConfirmDialog(
                             when {
                                 amount == null || amount <= 0 ->
                                     errorMsg = "กรุณาระบุจำนวนเงินที่ถูกต้อง"
+                                amount > maxAmount ->
+                                    errorMsg = "สูงสุด ฿%,.2f (ยอดทั้งหมดใน ${fromPocket.name})".format(maxAmount)
                                 else -> {
                                     onConfirm(amount)
                                     onDismiss()

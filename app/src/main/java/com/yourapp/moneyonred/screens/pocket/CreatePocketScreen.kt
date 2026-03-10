@@ -1,5 +1,6 @@
-package com.yourapp.moneyonred.screens
+package com.yourapp.moneyonred.screens.pocket
 
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -46,12 +47,21 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.yourapp.moneyonred.screens.AmberWarm
+import com.yourapp.moneyonred.screens.CardAmber
+import com.yourapp.moneyonred.screens.CardCream
+import com.yourapp.moneyonred.screens.CardYellow
+import com.yourapp.moneyonred.screens.TealAccent
+import com.yourapp.moneyonred.screens.TextDark
+import com.yourapp.moneyonred.screens.YellowBright
+import com.yourapp.moneyonred.screens.YellowLight
+import com.yourapp.moneyonred.screens.YellowPale
 import com.yourapp.moneyonred.viewmodel.PocketItemUi
 
 // ── Preset category chips ─────────────────────────────────
@@ -70,7 +80,7 @@ fun CreatePocketScreen(
     var selectedCat  by remember { mutableStateOf<String?>(null) }
     var goalEnabled  by remember { mutableStateOf(false) }
     var goalAmount   by remember { mutableStateOf("") }
-    var imageUri     by remember { mutableStateOf<android.net.Uri?>(null) }
+    var imageUri     by remember { mutableStateOf<Uri?>(null) }
 
     val imagePickerLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.GetContent()
@@ -103,7 +113,7 @@ fun CreatePocketScreen(
                     fontSize = 17.sp,
                     color = TextDark,
                     modifier = Modifier.weight(1f),
-                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    textAlign = TextAlign.Center
                 )
                 Spacer(modifier = Modifier.size(36.dp))
             }
@@ -249,7 +259,7 @@ fun CreatePocketScreen(
                     Spacer(modifier = Modifier.width(12.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text("ตั้งเป้าหมาย", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = TextDark)
-                        Text("หลอดพลังที่แสดงตามจำนวนเงินเป้าหมาย",
+                        Text("ยอดเงินที่แสดงตามจำนวนเงินเป้าหมาย",
                             fontSize = 12.sp, color = Color(0xFF78909C))
                     }
                     Switch(

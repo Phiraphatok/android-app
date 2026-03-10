@@ -6,10 +6,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yourapp.moneyonred.database.AppDatabase
 import com.yourapp.moneyonred.database.PocketEntity
-import com.yourapp.moneyonred.database.PocketModel
 import com.yourapp.moneyonred.database.TransactionEntity
-import com.yourapp.moneyonred.database.TransactionModel
-import com.yourapp.moneyonred.service.FirestoreService
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -130,13 +127,11 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             imageUri = pocket.imageUri
         )
         pocketDao.upsert(entity)
-        FirestoreService.savePocket(entity.toFirestoreModel())
     }
 
     private suspend fun saveCashbox(name: String, amount: Double) {
         val entity = PocketEntity("cashbox", name, amount, "💰", false)
         pocketDao.upsert(entity)
-        FirestoreService.savePocket(entity.toFirestoreModel())
     }
 
     private suspend fun saveTx(noti: TransferNotification) {
@@ -151,7 +146,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             type     = noti.type.name
         )
         txDao.insert(entity)
-        FirestoreService.saveTransaction(entity.toFirestoreModel())
     }
 
     private fun updateWithBalance(transform: (HomeUiState) -> HomeUiState) {
@@ -189,7 +183,6 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
             if (entity != null) {
                 val updated = entity.copy(name = newName)
                 pocketDao.upsert(updated)
-                FirestoreService.savePocket(updated.toFirestoreModel())
             }
         }
     }
@@ -364,15 +357,5 @@ class HomeViewModel(application: Application) : AndroidViewModel(application) {
         amount   = amount,
         time     = time,
         type     = try { NotiType.valueOf(type) } catch(e: Exception) { NotiType.TRANSFER }
-    )
-
-    private fun PocketEntity.toFirestoreModel() = PocketModel(
-        id = id, name = name, amount = amount, emoji = emoji,
-        isShared = isShared, imageUri = imageUri, updatedAt = updatedAt
-    )
-    
-    private fun TransactionEntity.toFirestoreModel() = TransactionModel(
-        id = id, fromId = fromId, toId = toId, fromName = fromName,
-        toName = toName, amount = amount, time = time, type = type, createdAt = createdAt
     )
 }

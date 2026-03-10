@@ -1,4 +1,4 @@
-package com.yourapp.moneyonred.screens
+package com.yourapp.moneyonred.screens.pocket
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -51,11 +51,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.yourapp.moneyonred.screens.TealAccent
+import com.yourapp.moneyonred.screens.TextDark
+import com.yourapp.moneyonred.screens.YellowBright
 import com.yourapp.moneyonred.viewmodel.HomeViewModel
 import com.yourapp.moneyonred.viewmodel.PocketItemUi
 import com.yourapp.moneyonred.viewmodel.TransferNotification
@@ -139,7 +143,7 @@ fun PocketDetailScreen(
                     Text(
                         "บันทึกรายการใน Cloud Pocket นี้ จะยังคงอยู่ในคลัง Cloud Pocket ของคุณ",
                         fontSize = 13.sp, color = Color(0xFF888888),
-                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                        textAlign = TextAlign.Center,
                         lineHeight = 18.sp
                     )
                     Spacer(Modifier.height(24.dp))
@@ -182,7 +186,9 @@ fun PocketDetailScreen(
                         }
                         Spacer(Modifier.weight(1f))
                         IconButton(onClick = { showMenuDialog = false; showRenameDialog = true }) {
-                            Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(TealAccent),
+                            Box(modifier = Modifier.size(36.dp).clip(CircleShape).background(
+                                TealAccent
+                            ),
                                 contentAlignment = Alignment.Center
                             ) { Icon(Icons.Default.Edit, null, tint = Color.White, modifier = Modifier.size(18.dp)) }
                         }

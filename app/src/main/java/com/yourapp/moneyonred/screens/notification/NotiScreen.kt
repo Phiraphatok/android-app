@@ -1,4 +1,4 @@
-package com.yourapp.moneyonred.screens
+package com.yourapp.moneyonred.screens.notification
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -64,8 +64,8 @@ fun NotiScreen(
             ) {
                 if (homeState.notifications.isEmpty()) {
                     item {
-                        Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = androidx.compose.ui.Alignment.Center) {
-                            Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+                        Box(modifier = Modifier.fillParentMaxSize(), contentAlignment = Alignment.Center) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                 Icon(Icons.Default.Notifications, null, tint = Color(0xFFCCCCCC), modifier = Modifier.size(56.dp))
                                 Spacer(Modifier.height(12.dp))
                                 Text("ยังไม่มีการแจ้งเตือน", color = Color(0xFFAAAAAA), fontSize = 15.sp)

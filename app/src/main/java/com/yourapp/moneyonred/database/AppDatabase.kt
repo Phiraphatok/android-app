@@ -44,7 +44,15 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
-        // Migration 6 to 7: Remove OTP columns (Handled by fallbackToDestructiveMigration for simplicity in dev)
+        // Migration 5 → 6: placeholder (no schema change)
+        private val MIGRATION_5_6 = object : Migration(5, 6) {
+            override fun migrate(db: SupportSQLiteDatabase) { /* no-op */ }
+        }
+
+        // Migration 6 → 7: Remove OTP columns — handled by fallbackToDestructiveMigration in dev
+        private val MIGRATION_6_7 = object : Migration(6, 7) {
+            override fun migrate(db: SupportSQLiteDatabase) { /* no-op: destructive fallback handles this */ }
+        }
 
         fun getInstance(context: Context): AppDatabase {
             return INSTANCE ?: synchronized(this) {
@@ -53,7 +61,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "moneyonred.db"
                 )
-                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
+                .addMigrations(MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5, MIGRATION_5_6, MIGRATION_6_7)
                 .fallbackToDestructiveMigration()
                 .build()
                 .also { INSTANCE = it }

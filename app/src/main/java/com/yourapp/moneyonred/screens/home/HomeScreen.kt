@@ -1,8 +1,9 @@
-package com.yourapp.moneyonred.screens
+package com.yourapp.moneyonred.screens.home
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
@@ -20,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
@@ -41,6 +43,7 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -58,9 +61,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
@@ -72,7 +78,21 @@ import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
+import com.yourapp.moneyonred.screens.AmberWarm
+import com.yourapp.moneyonred.screens.BlackAll
+import com.yourapp.moneyonred.screens.CardYellow
+import com.yourapp.moneyonred.screens.pocket.CreatePocketScreen
+import com.yourapp.moneyonred.screens.pocket.PocketDetailScreen
+import com.yourapp.moneyonred.screens.SkyGradient
+import com.yourapp.moneyonred.screens.TealAccent
+import com.yourapp.moneyonred.screens.TextDark
+import com.yourapp.moneyonred.screens.TextGray
+import com.yourapp.moneyonred.screens.pocket.TransferConfirmDialog
+import com.yourapp.moneyonred.screens.transfer.TransferDialog
+import com.yourapp.moneyonred.screens.White80
+import com.yourapp.moneyonred.screens.YellowBright
 import com.yourapp.moneyonred.viewmodel.HomeViewModel
+import com.yourapp.moneyonred.viewmodel.NotiType
 import com.yourapp.moneyonred.viewmodel.PocketItemUi
 import kotlin.math.roundToInt
 
@@ -114,10 +134,14 @@ class GlobalDragState {
 // ─────────────────────────────────────────────────────────
 // HomeScreen ไม่รับ nav params อีกต่อไป — Navbar อยู่ใน MainAppScreen
 @Composable
-fun HomeScreen(vm: HomeViewModel = viewModel(), userName: String = "") {
+fun HomeScreen(vm: HomeViewModel = viewModel(), userName: String = "", userPhotoUri: String = "") {
     val uiState by vm.uiState.collectAsStateWithLifecycle()
     var showMenuDialog     by remember { mutableStateOf(false) }
-    var showWithdrawFor    by remember { mutableStateOf<String?>(null) }
+    var showWithdrawFor      by remember { mutableStateOf<String?>(null) }
+    var showWithdrawSuccess  by remember { mutableStateOf(false) }
+    var lastWithdrawAmount   by remember { mutableStateOf(0.0) }
+    var lastWithdrawPocket   by remember { mutableStateOf("") }
+    var lastWithdrawEmoji    by remember { mutableStateOf("💰") }
     var isSharedSection    by remember { mutableStateOf(false) }
     var showCreateScreen   by remember { mutableStateOf(false) }
     var showTransferDialog by remember { mutableStateOf(false) }
@@ -139,16 +163,22 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), userName: String = "") {
 
     // Withdraw Dialog
     showWithdrawFor?.let { pid ->
-        val allP = listOf(PocketItemUi("cashbox", uiState.cashboxName, uiState.cashboxAmount, "💰", CardYellow)) +
+        val allP = listOf(PocketItemUi("cashbox", uiState.cashboxName, uiState.cashboxAmount, "💰",
+            CardYellow
+        )) +
                    uiState.myPockets + uiState.sharedPockets
         val pocket = allP.find { it.id == pid }
         if (pocket != null) {
             WithdrawDialog(
                 pocket    = pocket,
                 onDismiss = { showWithdrawFor = null },
-                onConfirm = { amount ->
-                    vm.withdrawFromPocket(pid, amount)
-                    showWithdrawFor = null
+                onConfirm = { amount, note ->
+                    vm.withdrawFromPocket(pid, amount, note)
+                    lastWithdrawAmount = amount
+                    lastWithdrawPocket = pocket.name
+                    lastWithdrawEmoji  = pocket.emoji
+                    showWithdrawFor    = null
+                    showWithdrawSuccess = true
                 }
             )
         }
@@ -161,12 +191,12 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), userName: String = "") {
         if (fp != null && tp != null) {
             TransferConfirmDialog(
                 fromPocket = fp, toPocket = tp,
-                onDismiss  = { transferFrom = null; transferTo = null },
-                onConfirm  = { amount ->
+                onDismiss = { transferFrom = null; transferTo = null },
+                onConfirm = { amount ->
                     vm.transferFromAny(fp.id, tp.id, amount)
                     lastTransferAmount = amount
-                    lastTransferName   = tp.name
-                    showSuccessPopup   = true
+                    lastTransferName = tp.name
+                    showSuccessPopup = true
                     transferFrom = null; transferTo = null
                 }
             )
@@ -175,7 +205,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), userName: String = "") {
 
     if (showTransferDialog) {
         TransferDialog(
-            pockets   = allPockets,
+            pockets = allPockets,
             onDismiss = { showTransferDialog = false },
             onConfirm = { fromId, toId, amount -> vm.transferFromAny(fromId, toId, amount) }
         )
@@ -184,7 +214,7 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), userName: String = "") {
     // Create pocket screen (full-screen overlay)
     if (showCreateScreen) {
         CreatePocketScreen(
-            onBack   = { showCreateScreen = false },
+            onBack = { showCreateScreen = false },
             onCreate = { item ->
                 if (isSharedSection) {
                     // เพิ่มใน sharedPockets
@@ -201,8 +231,8 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), userName: String = "") {
     selectedPocketId?.let { pid ->
         PocketDetailScreen(
             pocketId = pid,
-            vm       = vm,
-            onBack   = { selectedPocketId = null },
+            vm = vm,
+            onBack = { selectedPocketId = null },
             onNavigateToWithdraw = { pocketId ->
                 // แสดง withdraw dialog inline
                 showWithdrawFor = pocketId
@@ -210,6 +240,39 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), userName: String = "") {
             }
         )
         return
+    }
+
+    // ✅ Transfer Success Popup
+    // ✅ Withdraw Success Popup
+    if (showWithdrawSuccess) {
+        Dialog(onDismissRequest = { showWithdrawSuccess = false }) {
+            Card(shape = RoundedCornerShape(28.dp), colors = CardDefaults.cardColors(containerColor = Color.White),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                    Box(modifier = Modifier.size(64.dp).clip(CircleShape).background(Color(0xFFE8F5E9)),
+                        contentAlignment = Alignment.Center
+                    ) { Icon(Icons.Default.Check, null, tint = Color(0xFF2E7D32), modifier = Modifier.size(36.dp)) }
+                    Spacer(Modifier.height(16.dp))
+                    Text("ถอนเงินสำเร็จ", fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, color = TextDark)
+                    Spacer(Modifier.height(8.dp))
+                    Text("฿%,.2f".format(lastWithdrawAmount), fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, color = Color(0xFF43A047))
+                    Spacer(Modifier.height(16.dp))
+                    Box(modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(
+                        AmberWarm
+                    ),
+                        contentAlignment = Alignment.Center
+                    ) { Text(lastWithdrawEmoji, fontSize = 32.sp) }
+                    Spacer(Modifier.height(8.dp))
+                    Text(lastWithdrawPocket, fontSize = 14.sp, color = TextGray, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(24.dp))
+                    Button(onClick = { showWithdrawSuccess = false }, modifier = Modifier.fillMaxWidth().height(48.dp),
+                        shape = RoundedCornerShape(24.dp),
+                        colors = ButtonDefaults.buttonColors(containerColor = YellowBright)
+                    ) { Text("ตกลง", color = TextDark, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+                }
+            }
+        }
     }
 
     // ✅ Transfer Success Popup
@@ -227,7 +290,9 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), userName: String = "") {
                     Spacer(Modifier.height(8.dp))
                     Text("฿%,.2f".format(lastTransferAmount), fontWeight = FontWeight.ExtraBold, fontSize = 32.sp, color = TealAccent)
                     Spacer(Modifier.height(16.dp))
-                    Box(modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(AmberWarm),
+                    Box(modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(
+                        AmberWarm
+                    ),
                         contentAlignment = Alignment.Center
                     ) { Text("💰", fontSize = 32.sp) }
                     Spacer(Modifier.height(8.dp))
@@ -289,9 +354,20 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), userName: String = "") {
                             Text("MONEYONRED", fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, color = TextDark)
                             Spacer(Modifier.height(8.dp))
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFFFF8A65)),
-                                    contentAlignment = Alignment.Center
-                                ) { Icon(Icons.Default.Person, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+                                // ✅ แสดงรูปโปรไฟล์จริง หรือ default icon
+                                if (userPhotoUri.isNotBlank()) {
+                                    AsyncImage(
+                                        model = userPhotoUri,
+                                        contentDescription = "Profile",
+                                        contentScale = ContentScale.Crop,
+                                        modifier = Modifier.size(32.dp).clip(CircleShape)
+                                            .border(1.5.dp, YellowBright, CircleShape)
+                                    )
+                                } else {
+                                    Box(modifier = Modifier.size(32.dp).clip(CircleShape).background(Color(0xFFFF8A65)),
+                                        contentAlignment = Alignment.Center
+                                    ) { Icon(Icons.Default.Person, null, tint = Color.White, modifier = Modifier.size(20.dp)) }
+                                }
                                 Spacer(Modifier.width(8.dp))
                                 Text(
                                     userName.ifBlank { uiState.userName },
@@ -329,21 +405,18 @@ fun HomeScreen(vm: HomeViewModel = viewModel(), userName: String = "") {
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Column {
-                            Text("ยอดเงินในบัญชี", fontSize = 14.sp, color = TextDark, fontWeight = FontWeight.SemiBold)
-                            Spacer(Modifier.height(4.dp))
-                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                // ยอดเติมทั้งหมด
-                                val totalTopUp = uiState.notifications
-                                    .filter { it.type == com.yourapp.moneyonred.viewmodel.NotiType.TOPUP }
-                                    .sumOf { it.amount }
-                                // ยอดถอนทั้งหมด
-                                val totalWithdraw = uiState.notifications
-                                    .filter { it.type == com.yourapp.moneyonred.viewmodel.NotiType.WITHDRAW }
-                                    .sumOf { it.amount }
-                                StatPill(Color(0xFF66BB6A), "เติม",  "%,.0f".format(totalTopUp))
-                                StatPill(Color(0xFFEF5350), "ถอน",   "%,.0f".format(totalWithdraw))
-                            }
+                        Text("ยอดเงินในบัญชี", fontSize = 14.sp, color = TextDark, fontWeight = FontWeight.SemiBold)
+
+                        // ✅ ย้ายมาขวา + ใหญ่ขึ้น
+                        val totalTopUp = uiState.notifications
+                            .filter { it.type == NotiType.TOPUP }
+                            .sumOf { it.amount }
+                        val totalWithdraw = uiState.notifications
+                            .filter { it.type == NotiType.WITHDRAW }
+                            .sumOf { it.amount }
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            StatPill(Color(0xFF43A047), "เติม",  "%,.0f".format(totalTopUp),  large = true)
+                            StatPill(Color(0xFFE53935), "ถอน",   "%,.0f".format(totalWithdraw), large = true)
                         }
                     }
                 }
@@ -367,7 +440,7 @@ fun MoneyOnRedBottomNav(selectedTab: Int, onNavigate: (Int) -> Unit) {
         NavItemData(Icons.Default.Notifications,  "Notification", 3),
         NavItemData(Icons.Default.AccountCircle,  "Profile",      4)
     )
-    androidx.compose.foundation.layout.Row(
+    Row(
         modifier = Modifier.fillMaxWidth().background(YellowBright).padding(vertical = 8.dp),
         horizontalArrangement = Arrangement.SpaceAround,
         verticalAlignment = Alignment.CenterVertically
@@ -511,7 +584,7 @@ fun SharedDragCard(pocket: PocketItemUi, height: Dp, dragState: GlobalDragState,
             AsyncImage(
                 model = pocket.imageUri,
                 contentDescription = pocket.name,
-                contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp))
             )
             // overlay กึ่งโปร่งใสเพื่อให้ข้อความอ่านง่าย
@@ -535,7 +608,8 @@ fun SharedDragCard(pocket: PocketItemUi, height: Dp, dragState: GlobalDragState,
             }
         }
         if (isHovered) {
-            Box(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)).background(YellowBright.copy(alpha = 0.35f)),
+            Box(modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(20.dp)).background(
+                YellowBright.copy(alpha = 0.35f)),
                 contentAlignment = Alignment.Center
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -556,7 +630,7 @@ fun ActionChip(icon: ImageVector, label: String) {
         }
         Spacer(Modifier.height(2.dp))
         Text(label, fontSize = 9.sp, color = TextDark, lineHeight = 11.sp,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+            textAlign = TextAlign.Center)
     }
 }
 
@@ -592,21 +666,27 @@ fun CloudPocketCard(pocket: PocketItemUi, height: Dp, modifier: Modifier = Modif
                     color = TextDark, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(2.dp))
                 Text(pocket.amount, fontSize = if (height >= 150.dp) 18.sp else 13.sp,
-                    fontWeight = FontWeight.Bold, color = BlackAll)
+                    fontWeight = FontWeight.Bold, color = BlackAll
+                )
             }
         }
     }
 }
 
 @Composable
-fun StatPill(color: Color, label: String, value: String) {
+fun StatPill(color: Color, label: String, value: String, large: Boolean = false) {
+    val hPad  = if (large) 14.dp else 10.dp
+    val vPad  = if (large) 7.dp  else 4.dp
+    val dot   = if (large) 10.dp else 8.dp
+    val lSp   = if (large) 13.sp else 11.sp
+    val vSp   = if (large) 13.sp else 11.sp
     Row(modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(color.copy(alpha = 0.15f))
-            .padding(horizontal = 10.dp, vertical = 4.dp),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
+            .padding(horizontal = hPad, vertical = vPad),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)
     ) {
-        Box(modifier = Modifier.size(8.dp).clip(CircleShape).background(color))
-        Text(label, fontSize = 11.sp, color = color, fontWeight = FontWeight.SemiBold)
-        Text(value,  fontSize = 11.sp, color = TextDark, fontWeight = FontWeight.Bold)
+        Box(modifier = Modifier.size(dot).clip(CircleShape).background(color))
+        Text(label, fontSize = lSp, color = color, fontWeight = FontWeight.SemiBold)
+        Text(value,  fontSize = vSp, color = TextDark, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -637,9 +717,10 @@ fun HomeScreenPreview() {
 fun WithdrawDialog(
     pocket: PocketItemUi,
     onDismiss: () -> Unit,
-    onConfirm: (Double) -> Unit
+    onConfirm: (Double, String) -> Unit   // ✅ เพิ่ม note parameter
 ) {
     var amountText by remember { mutableStateOf("") }
+    var noteText   by remember { mutableStateOf("") }
     var errorMsg   by remember { mutableStateOf<String?>(null) }
     val maxAmount  = pocket.amount
         .replace(",", "").replace(" บาท", "").replace("บาท", "").trim().toDoubleOrNull() ?: 0.0
@@ -657,19 +738,57 @@ fun WithdrawDialog(
                 Text("ถอนเงินจาก ${pocket.name}", fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, color = TextDark)
                 Text("ยอดปัจจุบัน: ${pocket.amount}", fontSize = 13.sp, color = TextGray)
                 Spacer(Modifier.height(20.dp))
-                androidx.compose.material3.OutlinedTextField(
+
+                // ── ช่องกรอกจำนวนเงิน + MAX cap ────────────
+                OutlinedTextField(
                     value = amountText,
-                    onValueChange = { amountText = it.filter { c -> c.isDigit() || c == '.' }; errorMsg = null },
+                    onValueChange = { input ->
+                        val filtered = input.filter { c -> c.isDigit() || c == '.' }
+                        val parsed = filtered.toDoubleOrNull()
+                        if (parsed != null && parsed > maxAmount) {
+                            amountText = "%.2f".format(maxAmount)
+                            errorMsg = "สูงสุด ฿%,.2f".format(maxAmount)
+                        } else {
+                            amountText = filtered
+                            errorMsg = null
+                        }
+                    },
                     label = { Text("จำนวนเงินที่ถอน") },
+                    placeholder = { Text("สูงสุด ฿%,.2f".format(maxAmount), color = Color(0xFFBBBBBB)) },
                     singleLine = true,
                     isError = errorMsg != null,
-                    supportingText = { if (errorMsg != null) Text(errorMsg!!, color = Color(0xFFE53935)) },
+                    supportingText = {
+                        if (errorMsg != null)
+                            Text(errorMsg!!, color = Color(0xFFE53935))
+                        else
+                            Text("ถอนได้สูงสุด ฿%,.2f".format(maxAmount), color = TextGray)
+                    },
+                    trailingIcon = {
+                        TextButton(
+                            onClick = { amountText = "%.2f".format(maxAmount); errorMsg = null }
+                        ) { Text("MAX", fontSize = 11.sp, fontWeight = FontWeight.Bold, color = TealAccent) }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                     shape = RoundedCornerShape(14.dp),
-                    keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
-                        keyboardType = androidx.compose.ui.text.input.KeyboardType.Number
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Decimal
                     )
                 )
+
+                Spacer(Modifier.height(12.dp))
+
+                // ── Note field ───────────────────────────────
+                OutlinedTextField(
+                    value = noteText,
+                    onValueChange = { noteText = it },
+                    label = { Text("Note (ไม่บังคับ)") },
+                    placeholder = { Text("เช่น ค่าอาหาร, ค่าน้ำมัน", color = Color(0xFFBBBBBB)) },
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(14.dp),
+                    minLines = 2,
+                    maxLines = 3
+                )
+
                 Spacer(Modifier.height(20.dp))
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     TextButton(onClick = onDismiss, modifier = Modifier.weight(1f)) {
@@ -680,8 +799,8 @@ fun WithdrawDialog(
                             val amt = amountText.toDoubleOrNull()
                             when {
                                 amt == null || amt <= 0 -> errorMsg = "กรุณากรอกจำนวนที่ถูกต้อง"
-                                amt > maxAmount         -> errorMsg = "ยอดเงินไม่เพียงพอ"
-                                else -> onConfirm(amt)
+                                amt > maxAmount         -> errorMsg = "สูงสุด ฿%,.2f".format(maxAmount)
+                                else -> onConfirm(amt, noteText)
                             }
                         },
                         modifier = Modifier.weight(1f),
